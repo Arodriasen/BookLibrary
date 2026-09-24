@@ -1,11 +1,11 @@
-using BookLibrary.Models;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using BookLibrary.Models;
+using Newtonsoft.Json.Linq;
 
 namespace BookLibrary.Services
 {
@@ -381,7 +381,7 @@ namespace BookLibrary.Services
                 var doc = XDocument.Parse(response);
 
                 XNamespace srw = "http://www.loc.gov/zing/srw/";
-                XNamespace dc  = "http://purl.org/dc/elements/1.1/";
+                XNamespace dc = "http://purl.org/dc/elements/1.1/";
 
                 var total = doc.Descendants(srw + "numberOfRecords").FirstOrDefault()?.Value;
                 if (total == null || total == "0") return null;

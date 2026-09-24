@@ -1,8 +1,8 @@
+using System.Threading.Tasks;
 using BookLibrary.Models;
 using BookLibrary.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Threading.Tasks;
 
 namespace BookLibrary.ViewModels
 {

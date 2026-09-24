@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Bibliotecas de prueba (.db) y la chuleta personal de releases, no para el repo
+*.db
+RELEASE-CHEATSHEET.md

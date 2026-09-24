@@ -1,9 +1,9 @@
+using System.Windows;
+using System.Windows.Controls;
 using BookLibrary.ViewModels;
 using BookLibrary.Views;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
-using System.Windows;
-using System.Windows.Controls;
 
 namespace BookLibrary
 {

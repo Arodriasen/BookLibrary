@@ -6,13 +6,22 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>embedded</DebugType>
+    <Version>1.0.0</Version>
+
+    <!-- Las opciones de publicación (win-x64, autocontenido, un solo archivo) van en el comando
+         dotnet publish (ver README), no aquí: fijadas en el proyecto, el proyecto de tests no
+         podría referenciarlo (un ejecutable autocontenido no se puede referenciar desde otro). -->
   </PropertyGroup>
+
+  <!-- BookLibrary.Tests vive en una subcarpeta (para quedar dentro del repo); sin esto,
+       el glob automático de SDK-style projects compilaría también sus .cs aquí. -->
+  <ItemGroup>
+    <Compile Remove="BookLibrary.Tests\**" />
+    <EmbeddedResource Remove="BookLibrary.Tests\**" />
+    <None Remove="BookLibrary.Tests\**" />
+    <Page Remove="BookLibrary.Tests\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />

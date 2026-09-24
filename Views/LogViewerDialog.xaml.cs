@@ -34,7 +34,7 @@ namespace BookLibrary.Views
 
         private void BtnClear_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show(this,
+            var result = AppDialog.Show(this,
                 "¿Borrar todo el registro de errores? Esta acción no se puede deshacer.",
                 "Limpiar registro", MessageBoxButton.YesNo, MessageBoxImage.Question);
 

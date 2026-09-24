@@ -51,5 +51,23 @@ namespace BookLibrary.Tests
             Assert.Equal("Español", book.Language);
             Assert.Equal("Editorial Sudamericana", book.Publisher);
         }
+
+        // Los resultados de buscar por título/autor salen del más nuevo al más antiguo; sin año,
+        // al final; y a igualdad de año se respeta el orden de relevancia de la API
+        [Fact]
+        public void NewestFirst_ordena_del_mas_nuevo_al_mas_antiguo_y_deja_sin_año_al_final()
+        {
+            var ordered = BookApiService.NewestFirst(new[]
+            {
+                new Models.Book { Title = "Sin año" },
+                new Models.Book { Title = "1963", Year = 1963 },
+                new Models.Book { Title = "2019 (más relevante)", Year = 2019 },
+                new Models.Book { Title = "2019 (menos relevante)", Year = 2019 },
+                new Models.Book { Title = "2004", Year = 2004 }
+            });
+
+            Assert.Equal(new[] { "2019 (más relevante)", "2019 (menos relevante)", "2004", "1963", "Sin año" },
+                ordered.Select(b => b.Title));
+        }
     }
 }

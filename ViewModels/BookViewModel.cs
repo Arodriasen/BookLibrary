@@ -32,6 +32,11 @@ namespace BookLibrary.ViewModels
 
         public bool IsLoaned => !string.IsNullOrWhiteSpace(LoanedTo);
 
+        // Para la ficha (BookDetailDialog): las filas vacías no se muestran
+        public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
+        public bool HasTags => TagList.Count > 0;
+        public string AddedDateText => AddedDate.ToString("dd/MM/yyyy");
+
         public string LoanText => LoanedDate.HasValue
             ? $"Prestado a {LoanedTo} · {LoanedDate:dd/MM/yyyy}"
             : $"Prestado a {LoanedTo}";

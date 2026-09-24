@@ -40,7 +40,7 @@ namespace BookLibrary.Views
             {
                 // Lo más probable: mientras estaba en la papelera se añadió otro libro con el mismo ISBN
                 LoggingService.LogError($"Restaurar libro de la papelera \"{book.Title}\"", ex);
-                MessageBox.Show(this,
+                AppDialog.Show(this,
                     $"No se ha podido restaurar el libro. Si ya tienes otro con el mismo ISBN en la biblioteca, elimina uno de los dos.\n\n{ex.Message}",
                     "Restaurar", MessageBoxButton.OK, MessageBoxImage.Error);
                 await ReloadAsync();
@@ -51,7 +51,7 @@ namespace BookLibrary.Views
         {
             if (((Button)sender).Tag is not Book book) return;
 
-            var result = MessageBox.Show(this,
+            var result = AppDialog.Show(this,
                 $"¿Eliminar \"{book.Title}\" definitivamente? Esta acción no se puede deshacer.",
                 "Eliminar definitivamente", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result != MessageBoxResult.Yes) return;
@@ -65,7 +65,7 @@ namespace BookLibrary.Views
             catch (Exception ex)
             {
                 LoggingService.LogError($"Eliminar definitivamente \"{book.Title}\"", ex);
-                MessageBox.Show(this, $"No se ha podido eliminar el libro:\n{ex.Message}",
+                AppDialog.Show(this, $"No se ha podido eliminar el libro:\n{ex.Message}",
                     "Eliminar definitivamente", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -75,7 +75,7 @@ namespace BookLibrary.Views
             var trash = await App.Repository.GetTrashAsync();
             if (trash.Count == 0) return;
 
-            var result = MessageBox.Show(this,
+            var result = AppDialog.Show(this,
                 $"¿Vaciar la papelera? Se eliminarán definitivamente {trash.Count} libro(s). Esta acción no se puede deshacer.",
                 "Vaciar papelera", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result != MessageBoxResult.Yes) return;
@@ -91,7 +91,7 @@ namespace BookLibrary.Views
             catch (Exception ex)
             {
                 LoggingService.LogError("Vaciar papelera", ex);
-                MessageBox.Show(this, $"No se ha podido vaciar la papelera:\n{ex.Message}",
+                AppDialog.Show(this, $"No se ha podido vaciar la papelera:\n{ex.Message}",
                     "Vaciar papelera", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

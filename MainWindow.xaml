@@ -172,8 +172,6 @@
                                 <TextBlock Text="Idioma" Style="{StaticResource FilterHeader}"/>
                                 <ItemsControl ItemsSource="{Binding LanguageFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
 
-                                <TextBlock Text="Ubicación" Style="{StaticResource FilterHeader}"/>
-                                <ItemsControl ItemsSource="{Binding LocationFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
                             </StackPanel>
                         </ScrollViewer>
                     </md:PopupBox>
@@ -197,45 +195,11 @@
                             <TextBlock Text="Exportar" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ToggleWishlistViewCommand}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignIconButton}">
-                                <Setter Property="ToolTip" Value="Ver la lista de deseos"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
-                                        <Setter Property="ToolTip" Value="Volver a la biblioteca"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                        <md:PackIcon Width="22" Height="22" Foreground="White">
-                            <md:PackIcon.Style>
-                                <Style TargetType="md:PackIcon">
-                                    <Setter Property="Kind" Value="HeartOutline"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
-                                            <Setter Property="Kind" Value="Heart"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </md:PackIcon.Style>
-                        </md:PackIcon>
-                    </Button>
-                    <Button Style="{StaticResource MaterialDesignIconButton}"
-                            ToolTip="Estadísticas (Ctrl+T)" Click="BtnStats_Click">
-                        <md:PackIcon Kind="ChartBar" Width="22" Height="22" Foreground="White"/>
-                    </Button>
-                    <Button Style="{StaticResource MaterialDesignIconButton}"
-                            ToolTip="Papelera (Ctrl+P)" Click="BtnTrash_Click">
-                        <md:PackIcon Kind="TrashCanOutline" Width="22" Height="22" Foreground="White"/>
-                    </Button>
+                    <!-- Lista de deseos, estadísticas, papelera, atajos y ajustes van en el botón
+                         flotante de abajo a la derecha (mismo reparto que VideoGameLibrary) -->
                     <Button Style="{StaticResource MaterialDesignIconButton}"
                             ToolTip="Registro de errores" Click="BtnLog_Click">
                         <md:PackIcon Kind="AlertCircleOutline" Width="22" Height="22" Foreground="White"/>
-                    </Button>
-                    <Button Style="{StaticResource MaterialDesignIconButton}"
-                            ToolTip="Ajustes (Ctrl+,)" Click="BtnSettings_Click">
-                        <md:PackIcon Kind="CogOutline" Width="22" Height="22" Foreground="White"/>
                     </Button>
                 </StackPanel>
             </Grid>
@@ -412,7 +376,12 @@
                                             Foreground="#43A047"
                                             Visibility="{Binding IsWishlist, Converter={StaticResource BoolToVis}}"
                                             Click="BtnMoveToLibrary_Click" Tag="{Binding}">
-                                        <md:PackIcon Kind="BookshelfOutline" Width="16" Height="16"/>
+                                        <md:PackIcon Kind="Bookshelf" Width="16" Height="16"/>
+                                    </Button>
+                                    <Button Style="{StaticResource MaterialDesignIconButton}"
+                                            ToolTip="Ver ficha" Width="32" Height="32"
+                                            Click="BtnView_Click" Tag="{Binding}">
+                                        <md:PackIcon Kind="Eye" Width="16" Height="16"/>
                                     </Button>
                                     <Button Style="{StaticResource MaterialDesignIconButton}"
                                             ToolTip="Editar" Width="32" Height="32"
@@ -476,10 +445,6 @@
                             <Run Text="{Binding UpdateText, Mode=OneWay}"/><Run Text=" — Descargar"/>
                         </Hyperlink>
                     </TextBlock>
-                    <TextBlock FontSize="11" Margin="0,0,16,0" VerticalAlignment="Center"
-                               Foreground="{DynamicResource MaterialDesignBodyLight}">
-                        <Hyperlink Click="ShortcutsLink_Click" Foreground="{DynamicResource MaterialDesignBodyLight}">F1: atajos de teclado</Hyperlink>
-                    </TextBlock>
                     <TextBlock VerticalAlignment="Center" FontSize="11"
                                Foreground="{DynamicResource MaterialDesignBodyLight}">
                         <Run Text="Mi Biblioteca "/><Run Text="{Binding VersionText, Mode=OneWay}"/>
@@ -487,5 +452,128 @@
                 </StackPanel>
             </Grid>
         </Border>
+
+        <!-- Botón flotante (como en VideoGameLibrary): lista de deseos, estadísticas, papelera,
+             atajos y ajustes. Cualquier opción nueva necesita su Border aquí Y su línea en
+             MainWindow.ApplyFabColors (si no, sale sin fondo y el icono blanco no se ve). -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16">
+            <StackPanel HorizontalAlignment="Center">
+                <!-- Opciones: aparecen encima del botón principal, con una pequeña animación de aparición -->
+                <StackPanel x:Name="FabOptions" RenderTransformOrigin="0.5,1">
+                    <StackPanel.RenderTransform>
+                        <ScaleTransform ScaleX="0.7" ScaleY="0.7"/>
+                    </StackPanel.RenderTransform>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Setter Property="Opacity" Value="0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsFabOpen}" Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}"/>
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.18"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.7" Duration="0:0:0.12"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.7" Duration="0:0:0.12"/>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility" BeginTime="0:0:0.12">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}"/>
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <Border x:Name="FabSettings" Width="40" Height="40" CornerRadius="20" Margin="0,0,0,10"
+                            Cursor="Hand" Tag="settings" MouseLeftButtonUp="FabOption_Click"
+                            md:ElevationAssist.Elevation="Dp3" ToolTip="Ajustes (Ctrl+,)">
+                        <md:PackIcon Kind="Cog" Width="18" Height="18" Foreground="White"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="FabShortcuts" Width="40" Height="40" CornerRadius="20" Margin="0,0,0,10"
+                            Cursor="Hand" Tag="shortcuts" MouseLeftButtonUp="FabOption_Click"
+                            md:ElevationAssist.Elevation="Dp3" ToolTip="Atajos de teclado (F1)">
+                        <md:PackIcon Kind="KeyboardOutline" Width="18" Height="18" Foreground="White"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="FabTrash" Width="40" Height="40" CornerRadius="20" Margin="0,0,0,10"
+                            Cursor="Hand" Tag="trash" MouseLeftButtonUp="FabOption_Click"
+                            md:ElevationAssist.Elevation="Dp3" ToolTip="Papelera (Ctrl+P)">
+                        <md:PackIcon Kind="TrashCanOutline" Width="18" Height="18" Foreground="White"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="FabStats" Width="40" Height="40" CornerRadius="20" Margin="0,0,0,10"
+                            Cursor="Hand" Tag="stats" MouseLeftButtonUp="FabOption_Click"
+                            md:ElevationAssist.Elevation="Dp3" ToolTip="Estadísticas (Ctrl+T)">
+                        <md:PackIcon Kind="ChartBar" Width="18" Height="18" Foreground="White"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="FabWishlist" Width="40" Height="40" CornerRadius="20" Margin="0,0,0,10"
+                            Cursor="Hand" Tag="wishlist" MouseLeftButtonUp="FabOption_Click"
+                            md:ElevationAssist.Elevation="Dp3">
+                        <Border.ToolTip>
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Lista de deseos (Ctrl+D)"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
+                                                <Setter Property="Text" Value="Ver la biblioteca (Ctrl+D)"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border.ToolTip>
+                        <md:PackIcon Width="18" Height="18" Foreground="White"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <md:PackIcon.Style>
+                                <Style TargetType="md:PackIcon">
+                                    <Setter Property="Kind" Value="HeartOutline"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
+                                            <Setter Property="Kind" Value="Heart"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </md:PackIcon.Style>
+                        </md:PackIcon>
+                    </Border>
+                </StackPanel>
+
+                <!-- Botón principal: alterna + / X -->
+                <Border x:Name="FabMain" Width="48" Height="48" CornerRadius="24"
+                        Cursor="Hand" MouseLeftButtonUp="FabToggle_Click"
+                        md:ElevationAssist.Elevation="Dp4" ToolTip="Más opciones">
+                    <md:PackIcon Width="22" Height="22" Foreground="White"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <md:PackIcon.Style>
+                            <Style TargetType="md:PackIcon">
+                                <Setter Property="Kind" Value="Plus"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsFabOpen}" Value="True">
+                                        <Setter Property="Kind" Value="Close"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </md:PackIcon.Style>
+                    </md:PackIcon>
+                </Border>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

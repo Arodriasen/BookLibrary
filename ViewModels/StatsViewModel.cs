@@ -67,10 +67,10 @@ namespace BookLibrary.ViewModels
                 .OrderBy(g => g.Key)
                 .Select(g => new StatsRow { Label = g.Key.ToString(), Count = g.Count(), Total = ReadCount }));
 
-            Fill(ByAuthor, Top(books, b => new[] { b.Author }));
-            Fill(ByGenre, Top(books, b => MainViewModel.SplitTags(b.Genre)));
+            Fill(ByAuthor, Top(books, b => TextLists.Split(b.Author))); // "Borges, Bioy Casares" cuenta para los dos
+            Fill(ByGenre, Top(books, b => TextLists.Split(b.Genre)));
             Fill(ByLanguage, Top(books, b => new[] { b.Language }));
-            Fill(ByTag, Top(books, b => MainViewModel.SplitTags(b.Tags)));
+            Fill(ByTag, Top(books, b => TextLists.Split(b.Tags)));
 
             Fill(AddedByYear, books
                 .GroupBy(b => b.AddedDate.Year)
@@ -78,15 +78,15 @@ namespace BookLibrary.ViewModels
                 .Select(g => new StatsRow { Label = g.Key.ToString(), Count = g.Count(), Total = TotalBooks }));
         }
 
-        // Recuento por valor (un libro con varios géneros cuenta en cada uno), de más a menos frecuente
+        // Recuento por valor (un libro con varios géneros cuenta en cada uno, pero una sola vez aunque
+        // lo tenga repetido), sin distinguir mayúsculas y mostrando la forma más habitual de cada valor
         private static IEnumerable<StatsRow> Top(List<Book> books, System.Func<Book, IEnumerable<string>> selector)
         {
             var total = books.Count;
             return books
-                .SelectMany(selector)
-                .Where(v => !string.IsNullOrWhiteSpace(v))
-                .GroupBy(v => v)
-                .Select(g => new StatsRow { Label = g.Key, Count = g.Count(), Total = total })
+                .SelectMany(b => selector(b).Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim()).Distinct(TextLists.Comparer))
+                .GroupBy(v => v, TextLists.Comparer)
+                .Select(g => new StatsRow { Label = g.GroupBy(v => v).OrderByDescending(s => s.Count()).First().Key, Count = g.Count(), Total = total })
                 .OrderByDescending(r => r.Count)
                 .ThenBy(r => r.Label)
                 .Take(TopCount);

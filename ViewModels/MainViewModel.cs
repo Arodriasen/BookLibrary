@@ -57,7 +57,6 @@ namespace BookLibrary.ViewModels
         [ObservableProperty] private ObservableCollection<FilterOption> _tagFilters = new();
         [ObservableProperty] private ObservableCollection<FilterOption> _genreFilters = new();
         [ObservableProperty] private ObservableCollection<FilterOption> _languageFilters = new();
-        [ObservableProperty] private ObservableCollection<FilterOption> _locationFilters = new();
         [ObservableProperty] private ObservableCollection<FilterOption> _statusFilters = new();
         [ObservableProperty] private ObservableCollection<FilterOption> _ratingFilters = new();
         [ObservableProperty] private ObservableCollection<FilterOption> _loanFilters = new();
@@ -77,6 +76,10 @@ namespace BookLibrary.ViewModels
         [ObservableProperty] private bool _isQuickAdding;
 
         [ObservableProperty] private string _sortOption = SortByTitle;
+
+        // Botón flotante (abajo a la derecha, como en VideoGameLibrary): abierto muestra las
+        // opciones de lista de deseos, estadísticas, papelera, atajos y ajustes
+        [ObservableProperty] private bool _isFabOpen;
 
         public const string SortByTitle = "Título (A-Z)";
         public const string SortByAuthor = "Autor";
@@ -147,8 +150,7 @@ namespace BookLibrary.ViewModels
         // por comas (p. ej. "favorito, prestado"). Se separan aquí tanto para construir la faceta
         // de filtros como para comparar, así "favorito" filtra por igual un libro que solo tiene
         // esa etiqueta y uno que tiene varias. internal para poder testearlo desde BookLibrary.Tests.
-        internal static string[] SplitTags(string tags) =>
-            tags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        internal static string[] SplitTags(string tags) => TextLists.Split(tags);
 
         private IEnumerable<Book> BooksInCurrentView() => _allBooks.Where(b => b.IsWishlist == IsWishlistView);
 
@@ -156,13 +158,13 @@ namespace BookLibrary.ViewModels
         {
             var scoped = BooksInCurrentView().ToList();
 
-            AuthorFilters = RebuildFacet(AuthorFilters, scoped.Select(b => b.Author));
+            // Autores y géneros separados por comas: "Borges, Bioy Casares" son dos opciones de filtro
+            AuthorFilters = RebuildFacet(AuthorFilters, scoped.SelectMany(b => SplitTags(b.Author)));
             PublisherFilters = RebuildFacet(PublisherFilters, scoped.Select(b => b.Publisher));
             YearFilters = RebuildFacet(YearFilters, scoped.Where(b => b.Year.HasValue).Select(b => b.Year!.Value.ToString()));
             TagFilters = RebuildFacet(TagFilters, scoped.SelectMany(b => SplitTags(b.Tags)));
             GenreFilters = RebuildFacet(GenreFilters, scoped.SelectMany(b => SplitTags(b.Genre)));
             LanguageFilters = RebuildFacet(LanguageFilters, scoped.Select(b => b.Language));
-            LocationFilters = RebuildFacet(LocationFilters, scoped.Select(b => b.Location));
             StatusFilters = RebuildFixedFacet(StatusFilters, StatusLabels);
             RatingFilters = RebuildFixedFacet(RatingFilters, RatingLabels);
             LoanFilters = RebuildFixedFacet(LoanFilters, LoanLabels);
@@ -172,8 +174,9 @@ namespace BookLibrary.ViewModels
         // usuario ya tenía marcado (p. ej. tras editar un libro y recargar la lista).
         private ObservableCollection<FilterOption> RebuildFacet(ObservableCollection<FilterOption> previous, IEnumerable<string> rawValues)
         {
-            var previousSelected = previous.Where(f => f.IsSelected).Select(f => f.Value).ToHashSet();
-            var distinct = rawValues.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct().OrderBy(v => v);
+            // Sin distinguir mayúsculas ("Ficción" y "ficción" son la misma opción), con la forma más habitual
+            var previousSelected = previous.Where(f => f.IsSelected).Select(f => f.Value).ToHashSet(TextLists.Comparer);
+            var distinct = TextLists.DistinctPreferringMostCommon(rawValues).OrderBy(v => v, TextLists.Comparer);
 
             var result = new ObservableCollection<FilterOption>();
             foreach (var value in distinct)
@@ -198,7 +201,7 @@ namespace BookLibrary.ViewModels
         private IEnumerable<ObservableCollection<FilterOption>> AllFacets() => new[]
         {
             AuthorFilters, PublisherFilters, YearFilters, TagFilters, GenreFilters,
-            LanguageFilters, LocationFilters, StatusFilters, RatingFilters, LoanFilters
+            LanguageFilters, StatusFilters, RatingFilters, LoanFilters
         };
 
         [RelayCommand]
@@ -223,7 +226,6 @@ namespace BookLibrary.ViewModels
                     b.Publisher.ToLower().Contains(s) ||
                     b.Tags.ToLower().Contains(s) ||
                     b.Genre.ToLower().Contains(s) ||
-                    b.Location.ToLower().Contains(s) ||
                     b.LoanedTo.ToLower().Contains(s));
             }
 
@@ -233,15 +235,14 @@ namespace BookLibrary.ViewModels
             var selectedTags = Selected(TagFilters);
             var selectedGenres = Selected(GenreFilters);
             var selectedLanguages = Selected(LanguageFilters);
-            var selectedLocations = Selected(LocationFilters);
             var selectedStatuses = Selected(StatusFilters).Select(ReadingStatusLabels.FromText).ToHashSet();
             var selectedRatings = Selected(RatingFilters).Select(l => RatingLabelToValue[l]).ToHashSet();
             var selectedLoans = Selected(LoanFilters).Select(l => l == LoanedLabel).ToHashSet();
 
             if (selectedAuthors.Count > 0)
-                filtered = filtered.Where(b => selectedAuthors.Contains(b.Author));
+                filtered = filtered.Where(b => SplitTags(b.Author).Any(selectedAuthors.Contains));
             if (selectedPublishers.Count > 0)
-                filtered = filtered.Where(b => selectedPublishers.Contains(b.Publisher));
+                filtered = filtered.Where(b => selectedPublishers.Contains(b.Publisher.Trim()));
             if (selectedYears.Count > 0)
                 filtered = filtered.Where(b => b.Year.HasValue && selectedYears.Contains(b.Year.Value.ToString()));
             if (selectedTags.Count > 0)
@@ -249,9 +250,7 @@ namespace BookLibrary.ViewModels
             if (selectedGenres.Count > 0)
                 filtered = filtered.Where(b => SplitTags(b.Genre).Any(selectedGenres.Contains));
             if (selectedLanguages.Count > 0)
-                filtered = filtered.Where(b => selectedLanguages.Contains(b.Language));
-            if (selectedLocations.Count > 0)
-                filtered = filtered.Where(b => selectedLocations.Contains(b.Location));
+                filtered = filtered.Where(b => selectedLanguages.Contains(b.Language.Trim()));
             if (selectedStatuses.Count > 0)
                 filtered = filtered.Where(b => selectedStatuses.Contains(b.ReadingStatus));
             if (selectedRatings.Count > 0)
@@ -292,7 +291,7 @@ namespace BookLibrary.ViewModels
         }
 
         private static HashSet<string> Selected(IEnumerable<FilterOption> facet) =>
-            facet.Where(f => f.IsSelected).Select(f => f.Value).ToHashSet();
+            facet.Where(f => f.IsSelected).Select(f => f.Value).ToHashSet(TextLists.Comparer);
 
         public async Task SaveBookAsync(Book book)
         {

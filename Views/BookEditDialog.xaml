@@ -35,16 +35,20 @@
 
         <!-- Cabecera: búsqueda por ISBN (la de título/autor va integrada en esos campos, más abajo) -->
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <StackPanel Orientation="Horizontal">
-                <TextBox x:Name="TxtIsbn" Width="260" Margin="0,0,8,0"
-                         md:HintAssist.Hint="ISBN (escanear o escribir)"
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtIsbn" Grid.Column="0" Margin="0,0,8,0"
+                         md:HintAssist.Hint="ISBN (escanear o escribir y pulsar Enter)"
                          Style="{StaticResource MaterialDesignOutlinedTextBox}"
                          Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}"
                          KeyDown="TxtIsbn_KeyDown"/>
-                <Button Content="BUSCAR" Command="{Binding SearchCommand}"
+                <Button Grid.Column="1" Content="BUSCAR" Command="{Binding SearchCommand}"
                         Style="{StaticResource MaterialDesignRaisedButton}"
-                        md:ButtonAssist.CornerRadius="4"/>
-            </StackPanel>
+                        md:ButtonAssist.CornerRadius="4" VerticalAlignment="Center"/>
+            </Grid>
             <!-- Solo aparece tras una búsqueda por título/autor con varios resultados -->
             <Button Content="ELEGIR OTRO RESULTADO" Command="{Binding PickAgainCommand}"
                     Style="{StaticResource MaterialDesignFlatButton}" FontSize="11"
@@ -60,8 +64,8 @@
             </Grid.ColumnDefinitions>
 
             <!-- Columna izquierda: portada, puntuación, estado y lista de deseos -->
-            <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                <Border Width="120" Height="170" CornerRadius="4" HorizontalAlignment="Left"
+            <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                <Border Width="140" Height="200" CornerRadius="4" HorizontalAlignment="Center"
                         BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
                         Background="{DynamicResource MaterialDesignChipBackground}">
                     <Grid>
@@ -85,8 +89,8 @@
                     </Grid>
                 </Border>
 
-                <TextBlock Text="Tu puntuación" Style="{StaticResource SectionLabel}" Margin="0,16,0,4"/>
-                <StackPanel Orientation="Horizontal" Margin="-4,0,0,12">
+                <TextBlock Text="Tu puntuación" Style="{StaticResource SectionLabel}" Margin="0,16,0,4" HorizontalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12" HorizontalAlignment="Center">
                     <Button Style="{StaticResource MaterialDesignIconButton}" Padding="2" Width="32" Height="32"
                             Command="{Binding SetRatingCommand}" CommandParameter="1">
                         <md:PackIcon Width="22" Height="22" Foreground="#FFC107"
@@ -161,46 +165,45 @@
                     </Button>
                 </Grid>
 
+                <!-- Filas con un campo corto a la derecha: todas con el mismo ancho (150) para que
+                     Año, Idioma y Desde queden alineados en columna -->
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="90"/>
-                        <ColumnDefinition Width="90"/>
+                        <ColumnDefinition Width="150"/>
                     </Grid.ColumnDefinitions>
                     <TextBox Grid.Column="0" md:HintAssist.Hint="Editorial" Style="{StaticResource Field}"
                              Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBox Grid.Column="1" md:HintAssist.Hint="Año" Style="{StaticResource Field}" Margin="8,0,0,12"
                              Text="{Binding Year, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"/>
-                    <TextBox Grid.Column="2" md:HintAssist.Hint="Páginas" Style="{StaticResource Field}" Margin="8,0,0,12"
-                             Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"/>
                 </Grid>
-
-                <TextBox md:HintAssist.Hint="Género — separados por comas" Style="{StaticResource Field}"
-                         Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}"/>
-
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="140"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" md:HintAssist.Hint="Idioma" Style="{StaticResource Field}"
-                             Text="{Binding Language, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBox Grid.Column="1" md:HintAssist.Hint="Ubicación (p. ej. Salón, estantería 2)" Style="{StaticResource Field}"
-                             Margin="8,0,0,12"
-                             Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}"/>
-                </Grid>
-
-                <TextBox md:HintAssist.Hint="Etiquetas — libres, separadas por comas" Style="{StaticResource Field}"
-                         Text="{Binding Tags, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="150"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" md:HintAssist.Hint="Prestado a (vacío = está en casa)" Style="{StaticResource Field}"
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Género (separados por comas)" Style="{StaticResource Field}"
+                             Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Grid.Column="1" md:HintAssist.Hint="Idioma" Style="{StaticResource Field}" Margin="8,0,0,12"
+                             Text="{Binding Language, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+
+                <!-- Etiquetas y préstamo comparten línea; la fecha del préstamo solo aparece al
+                     escribir a quién se ha dejado (columna Auto: sin préstamo no ocupa sitio) -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Etiquetas (separadas por comas)" Style="{StaticResource Field}"
+                             ToolTip="Libres, separadas por comas: favorito, firmado, primera edición..."
+                             Text="{Binding Tags, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Grid.Column="1" md:HintAssist.Hint="Prestado a" Style="{StaticResource Field}" Margin="8,0,0,12"
+                             ToolTip="A quién se lo has dejado. Vacío si está en casa."
                              Text="{Binding LoanedTo, UpdateSourceTrigger=PropertyChanged}"/>
-                    <DatePicker Grid.Column="1" md:HintAssist.Hint="Desde" Margin="8,0,0,12"
+                    <DatePicker Grid.Column="2" Width="140" md:HintAssist.Hint="Desde" Margin="8,0,0,12"
                                 Style="{StaticResource MaterialDesignOutlinedDatePicker}"
                                 SelectedDate="{Binding LoanedDate}"
                                 Visibility="{Binding IsLoaned, Converter={StaticResource BoolToVis}}"/>
@@ -210,7 +213,7 @@
                          Style="{StaticResource MaterialDesignOutlinedTextBox}"
                          Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
                          AcceptsReturn="True" TextWrapping="Wrap"
-                         Height="70" VerticalScrollBarVisibility="Auto"/>
+                         Height="90" VerticalScrollBarVisibility="Auto"/>
             </StackPanel>
         </Grid>
 

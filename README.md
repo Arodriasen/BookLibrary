@@ -10,11 +10,11 @@ Aplicación de escritorio para Windows que permite catalogar tu biblioteca perso
 - Alta rápida: una barra siempre visible donde escaneas un ISBN tras otro y cada libro se añade al momento, sin abrir ningún diálogo.
 - Búsqueda en seis fuentes públicas, en orden, hasta encontrar el libro: Open Library, Google Books, Open Library Search, Crossref, Library of Congress y British Library. Ninguna necesita clave de API; opcionalmente puedes poner en Ajustes tu propia clave gratuita de Google Books, porque sin ella su cuota compartida suele estar agotada.
 - Búsqueda por título y/o autor cuando el ISBN no da resultado (o el libro no tiene), con la lupa junto al título o al autor, eligiendo la edición correcta entre los resultados (y pudiendo cambiarla después con "Elegir otro resultado").
-- Ficha con cubierta, título, autor, editorial, año, páginas, género, idioma, ubicación en casa y notas, editable a mano (incluida la cubierta).
+- Ficha con cubierta, título, autor, editorial, año, género, idioma y notas, editable a mano (incluida la cubierta).
 - Estado de lectura (pendiente, leyendo, leído, con la fecha en que lo terminaste), puntuación de 1 a 5 estrellas y etiquetas libres (favorito, firmado...), visibles en cada tarjeta.
 - Préstamos: a quién le has dejado un libro y desde cuándo, visible en la tarjeta.
 - Lista de deseos, separada de la biblioteca, con un botón para pasar el libro a la biblioteca cuando lo consigues.
-- Búsqueda dentro de la biblioteca por título, autor, ISBN, editorial, etiqueta, género, ubicación o a quién está prestado; filtros por estado, puntuación, etiqueta, autor, editorial, año, préstamo, género, idioma y ubicación; y ordenación por título, autor, año, fecha de alta o puntuación.
+- Búsqueda dentro de la biblioteca por título, autor, ISBN, editorial, etiqueta, género o a quién está prestado; filtros por estado, puntuación, etiqueta, autor, editorial, año, préstamo, género e idioma; y ordenación por título, autor, año, fecha de alta o puntuación.
 - Papelera: los libros eliminados se conservan 7 días antes de borrarse para siempre, con opción de restaurarlos mientras tanto.
 - Importación desde Excel/CSV (tu propia lista o la de otra app): eliges qué columna es cada campo y revisas los libros antes de importarlos, con aviso de los que ya tienes. Exportación a Excel (.xlsx, con las cubiertas) o CSV con todos los campos, que se puede volver a importar tal cual.
 - Estadísticas: libros leídos, en curso y pendientes, páginas leídas, leídos por año y reparto por autor, género, idioma y etiqueta.

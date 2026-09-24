@@ -236,7 +236,7 @@ namespace BookLibrary.ViewModels
                 Id = BookId,
                 ISBN = string.IsNullOrEmpty(cleanIsbn) ? null : cleanIsbn,
                 Title = Title.Trim(),
-                Author = Author.Trim(),
+                Author = TextLists.Normalize(Author),
                 Publisher = Publisher.Trim(),
                 Year = Year,
                 Pages = Pages is > 0 ? Pages : null,
@@ -256,8 +256,7 @@ namespace BookLibrary.ViewModels
             };
         }
 
-        // Etiquetas y géneros: sin espacios sobrantes ni vacíos ni repetidos
-        private static string NormalizeList(string value) =>
-            string.Join(", ", MainViewModel.SplitTags(value).Distinct(StringComparer.OrdinalIgnoreCase));
+        // Etiquetas y géneros: sin espacios sobrantes ni vacíos ni repetidos (ver TextLists)
+        private static string NormalizeList(string value) => TextLists.Normalize(value);
     }
 }

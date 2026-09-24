@@ -17,7 +17,7 @@ namespace BookLibrary.Services
 
         private static readonly string[] DataHeaders =
         {
-            "ISBN", "Título", "Autor", "Editorial", "Año", "Género", "Páginas", "Idioma", "Ubicación",
+            "ISBN", "Título", "Autor", "Editorial", "Año", "Género", "Páginas", "Idioma",
             "Etiquetas", "Estado", "Puntuación", "Prestado a", "Lista de deseos", "Notas", "Fecha Añadido"
         };
 
@@ -31,7 +31,6 @@ namespace BookLibrary.Services
             b.Genre,
             b.Pages?.ToString() ?? string.Empty,
             b.Language,
-            b.Location,
             b.Tags,
             ReadingStatusLabels.ToText(b.ReadingStatus),
             b.Rating > 0 ? b.Rating.ToString() : string.Empty,

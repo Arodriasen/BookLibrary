@@ -20,11 +20,54 @@ namespace BookLibrary
             InitializeComponent();
             DataContext = vm;
             UpdateWindowTitle();
+            ApplyFabColors();
             Loaded += async (_, _) =>
             {
                 await vm.LoadBooksAsync();
                 TxtQuickAdd.Focus(); // listo para escanear nada más abrir
             };
+        }
+
+        // El fondo de los círculos del botón flotante se lee del color real del tema (el mismo de
+        // la barra superior) en vez de una clave de recurso, igual que en VideoGameLibrary, para
+        // que coincida exactamente. Cualquier opción nueva del botón flotante necesita su línea aquí.
+        private void ApplyFabColors()
+        {
+            var primaryMid = new MaterialDesignThemes.Wpf.PaletteHelper().GetTheme().PrimaryMid.Color;
+            var brush = new System.Windows.Media.SolidColorBrush(primaryMid);
+
+            FabMain.Background = brush;
+            FabSettings.Background = brush;
+            FabShortcuts.Background = brush;
+            FabTrash.Background = brush;
+            FabStats.Background = brush;
+            FabWishlist.Background = brush;
+        }
+
+        private void FabToggle_Click(object sender, MouseButtonEventArgs e) => Vm.IsFabOpen = !Vm.IsFabOpen;
+
+        private void FabOption_Click(object sender, MouseButtonEventArgs e)
+        {
+            Vm.IsFabOpen = false;
+
+            switch (((FrameworkElement)sender).Tag as string)
+            {
+                case "wishlist":
+                    Vm.ToggleWishlistViewCommand.Execute(null);
+                    break;
+                case "stats":
+                    BtnStats_Click(sender, new RoutedEventArgs());
+                    break;
+                case "trash":
+                    BtnTrash_Click(sender, new RoutedEventArgs());
+                    break;
+                case "shortcuts":
+                    new ShortcutsDialog { Owner = this }.ShowDialog();
+                    break;
+                case "settings":
+                    BtnSettings_Click(sender, new RoutedEventArgs());
+                    break;
+            }
         }
 
         // El nombre del archivo .db identifica qué biblioteca está abierta (puede haber varias)
@@ -93,8 +136,6 @@ namespace BookLibrary
         private void BtnStats_Click(object sender, RoutedEventArgs e) =>
             new StatsDialog(new StatsViewModel(App.Repository)) { Owner = this }.ShowDialog();
 
-        private void ShortcutsLink_Click(object sender, RoutedEventArgs e) =>
-            new ShortcutsDialog { Owner = this }.ShowDialog();
 
         private void UpdateLink_Click(object sender, RoutedEventArgs e)
         {
@@ -127,7 +168,7 @@ namespace BookLibrary
             catch (Exception ex)
             {
                 LoggingService.LogError($"Pasar a la biblioteca \"{bvm.Title}\"", ex);
-                MessageBox.Show(this, $"No se ha podido pasar el libro a la biblioteca:\n{ex.Message}",
+                AppDialog.Show(this, $"No se ha podido pasar el libro a la biblioteca:\n{ex.Message}",
                     "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -140,6 +181,18 @@ namespace BookLibrary
 
             if (dialog.ShowDialog() == true)
                 await SaveAsync(editVm.ToBook());
+        }
+
+        // Ficha de solo lectura (botón del ojo); su botón EDITAR abre el diálogo de edición
+        private void BtnView_Click(object sender, RoutedEventArgs e)
+        {
+            if (((Button)sender).Tag is not BookViewModel bvm) return;
+
+            var dialog = new BookDetailDialog(bvm) { Owner = this };
+            dialog.ShowDialog();
+
+            if (dialog.EditRequested)
+                BtnEdit_Click(sender, e);
         }
 
         private async void BtnEdit_Click(object sender, RoutedEventArgs e)
@@ -168,13 +221,13 @@ namespace BookLibrary
             }
             catch (DbUpdateException)
             {
-                MessageBox.Show(this, "Ya existe un libro con ese ISBN en la biblioteca.",
+                AppDialog.Show(this, "Ya existe un libro con ese ISBN en la biblioteca.",
                     "ISBN duplicado", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
                 LoggingService.LogError($"Guardar libro \"{book.Title}\"", ex);
-                MessageBox.Show(this, $"No se ha podido guardar el libro:\n{ex.Message}",
+                AppDialog.Show(this, $"No se ha podido guardar el libro:\n{ex.Message}",
                     "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -183,7 +236,7 @@ namespace BookLibrary
         {
             if (((Button)sender).Tag is not BookViewModel bvm) return;
 
-            var result = MessageBox.Show(this,
+            var result = AppDialog.Show(this,
                 $"¿Enviar \"{bvm.Title}\" a la papelera?\n\nPodrás restaurarlo durante {BookRepository.TrashRetentionDays} días.",
                 "Enviar a la papelera",
                 MessageBoxButton.YesNo,
@@ -198,7 +251,7 @@ namespace BookLibrary
             catch (Exception ex)
             {
                 LoggingService.LogError($"Enviar a la papelera \"{bvm.Title}\"", ex);
-                MessageBox.Show(this, $"Error al eliminar el libro:\n{ex.Message}",
+                AppDialog.Show(this, $"Error al eliminar el libro:\n{ex.Message}",
                     "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -269,14 +322,14 @@ namespace BookLibrary
                 else
                     exporter.ExportToCsv(books, dlg.FileName);
 
-                MessageBox.Show(this, $"Exportación completada: {dlg.FileName}",
+                AppDialog.Show(this, $"Exportación completada: {dlg.FileName}",
                     "Exportar", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 // Lo más habitual: el archivo está abierto en Excel y no se puede sobrescribir
                 LoggingService.LogError($"Exportar biblioteca a {format}", ex);
-                MessageBox.Show(this, $"No se ha podido exportar:\n{ex.Message}",
+                AppDialog.Show(this, $"No se ha podido exportar:\n{ex.Message}",
                     "Exportar", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

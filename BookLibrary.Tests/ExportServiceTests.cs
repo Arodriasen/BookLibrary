@@ -24,7 +24,6 @@ namespace BookLibrary.Tests
             Genre = "Novela, Ficción",
             Pages = 320,
             Language = "Español",
-            Location = "Salón",
             Tags = "favorito, firmado",
             ReadingStatus = ReadingStatus.Leido,
             Rating = 4,
@@ -42,8 +41,8 @@ namespace BookLibrary.Tests
             var lines = File.ReadAllLines(_csvPath);
             Assert.Equal(3, lines.Length); // el salto de línea de las notas no parte la fila
             Assert.Equal("sep=;", lines[0]);
-            Assert.Equal("ISBN;Título;Autor;Editorial;Año;Género;Páginas;Idioma;Ubicación;Etiquetas;Estado;Puntuación;Prestado a;Lista de deseos;Notas;Fecha Añadido", lines[1]);
-            Assert.Equal("\"080442957X\";\"El \"\"gran\"\" libro\";\"Autora\";\"Editorial\";\"2001\";\"Novela, Ficción\";\"320\";\"Español\";\"Salón\";\"favorito, firmado\";\"Leído\";\"4\";\"Ana\";\"Sí\";\"Primera línea segunda línea\";\"24/09/2026\"", lines[2]);
+            Assert.Equal("ISBN;Título;Autor;Editorial;Año;Género;Páginas;Idioma;Etiquetas;Estado;Puntuación;Prestado a;Lista de deseos;Notas;Fecha Añadido", lines[1]);
+            Assert.Equal("\"080442957X\";\"El \"\"gran\"\" libro\";\"Autora\";\"Editorial\";\"2001\";\"Novela, Ficción\";\"320\";\"Español\";\"favorito, firmado\";\"Leído\";\"4\";\"Ana\";\"Sí\";\"Primera línea segunda línea\";\"24/09/2026\"", lines[2]);
         }
 
         // Lo que exporta la app se tiene que poder volver a importar sin tocar nada
@@ -69,7 +68,6 @@ namespace BookLibrary.Tests
             Assert.Equal("Novela, Ficción", book.Genre);
             Assert.Equal(320, book.Pages);
             Assert.Equal("Español", book.Language);
-            Assert.Equal("Salón", book.Location);
             Assert.Equal("favorito, firmado", book.Tags);
             Assert.Equal(ReadingStatus.Leido, book.ReadingStatus);
             Assert.Equal(4, book.Rating);

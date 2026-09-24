@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using BookLibrary.Data;
 using BookLibrary.Services;
 using BookLibrary.ViewModels;
+using BookLibrary.Views;
 using Microsoft.Win32;
 
 namespace BookLibrary
@@ -32,7 +33,7 @@ namespace BookLibrary
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             LoggingService.LogError("Excepción no controlada (hilo de interfaz)", e.Exception);
-            MessageBox.Show(
+            AppDialog.Show(
                 $"Ha ocurrido un error inesperado:\n\n{e.Exception.Message}\n\nSe ha guardado el detalle en el registro de errores.",
                 "Error inesperado", MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
@@ -81,7 +82,7 @@ namespace BookLibrary
             catch (Exception ex)
             {
                 LoggingService.LogError("Error al iniciar la aplicación", ex);
-                MessageBox.Show(
+                AppDialog.Show(
                     $"Error al iniciar la aplicación:\n\n{ex.Message}\n\n{ex.InnerException?.Message}",
                     "Error de inicio", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
@@ -160,12 +161,13 @@ namespace BookLibrary
 
         private static string? PromptForDatabase()
         {
-            var result = MessageBox.Show(
-                "¿Quieres abrir una biblioteca existente o crear una nueva?\n\n" +
-                "Sí → Abrir existente (.db)\nNo → Crear nueva",
-                "Mi Biblioteca — Seleccionar base de datos",
+            var result = AppDialog.Show(null,
+                "¿Quieres abrir una biblioteca que ya tienes (un archivo .db) o crear una nueva?",
+                "Elegir biblioteca",
                 MessageBoxButton.YesNoCancel,
-                MessageBoxImage.Question);
+                MessageBoxImage.Question,
+                yesText: "ABRIR EXISTENTE",
+                noText: "CREAR NUEVA");
 
             if (result == MessageBoxResult.Cancel) return null;
 

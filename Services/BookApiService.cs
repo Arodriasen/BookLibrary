@@ -81,7 +81,21 @@ namespace BookLibrary.Services
 
         // ── Punto de entrada principal ────────────────────────────────────────
 
-        public async Task<Book?> SearchByIsbnAsync(string rawIsbn)
+        public async Task<Book?> SearchByIsbnAsync(string rawIsbn) =>
+            CleanLists(await SearchByIsbnInAllSourcesAsync(rawIsbn));
+
+        // Autores y géneros tal como llegan de las APIs pueden traer repetidos ("Novela, novela") o
+        // comas sin espacio: se normalizan aquí para que la alta rápida (que guarda el resultado sin
+        // pasar por el diálogo) los guarde igual de limpios que el diálogo (ver TextLists)
+        private static Book? CleanLists(Book? book)
+        {
+            if (book == null) return null;
+            book.Author = TextLists.Normalize(book.Author);
+            book.Genre = TextLists.Normalize(book.Genre);
+            return book;
+        }
+
+        private async Task<Book?> SearchByIsbnInAllSourcesAsync(string rawIsbn)
         {
             var isbn = NormalizeIsbn(rawIsbn);
             if (string.IsNullOrEmpty(isbn)) return null;
@@ -341,11 +355,18 @@ namespace BookLibrary.Services
             author = author.Trim();
             if (title.Length == 0 && author.Length == 0) return new List<Book>();
 
-            var fromGoogle = await SearchGoogleByTextAsync(title, author);
-            if (fromGoogle.Count > 0) return fromGoogle;
+            var results = await SearchGoogleByTextAsync(title, author);
+            if (results.Count == 0)
+                results = await SearchOpenLibraryByTextAsync(title, author);
 
-            return await SearchOpenLibraryByTextAsync(title, author);
+            return NewestFirst(results.Select(b => CleanLists(b)!));
         }
+
+        // Del más nuevo al más antiguo (lo habitual es buscar la edición que tienes, casi siempre
+        // reciente); los que no tienen año, al final. OrderBy es estable: a igualdad de año se
+        // conserva el orden de relevancia que devuelve la API.
+        internal static List<Book> NewestFirst(IEnumerable<Book> books) =>
+            books.OrderByDescending(b => b.Year ?? int.MinValue).ToList();
 
         private async Task<List<Book>> SearchGoogleByTextAsync(string title, string author)
         {

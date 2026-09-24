@@ -45,7 +45,7 @@ namespace BookLibrary.Services
             if (isbn != null) yield return $"{scope}|I|{isbn}";
 
             var title = Normalize(book.Title);
-            if (title.Length > 0) yield return $"{scope}|T|{title}|{Normalize(book.Author)}";
+            if (title.Length > 0) yield return $"{scope}|T|{title}|{Normalize(TextLists.Normalize(book.Author))}";
         }
 
         // ISBN-10 → ISBN-13 para que las dos formas del mismo libro den la misma clave

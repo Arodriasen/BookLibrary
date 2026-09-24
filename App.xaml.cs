@@ -9,6 +9,7 @@ using BookLibrary.Data;
 using BookLibrary.Services;
 using BookLibrary.ViewModels;
 using BookLibrary.Views;
+using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
 
 namespace BookLibrary
@@ -58,6 +59,10 @@ namespace BookLibrary
             try
             {
                 LoggingService.PurgeOldLogs();
+
+                // Antes de elegir biblioteca, para que ese aviso ya salga con el tema guardado
+                IsDarkTheme = LoadConfig().DarkTheme;
+                ApplyTheme(IsDarkTheme);
 
                 var dbPath = GetOrSelectDatabase();
                 if (dbPath == null)
@@ -270,6 +275,29 @@ namespace BookLibrary
         public static BookEditViewModel GetEditViewModel()
             => new BookEditViewModel(_apiService);
 
+        // Tema claro/oscuro, igual que en VideoGameLibrary: se conserva el color principal y el
+        // secundario y solo cambia la base. Todas las ventanas usan DynamicResource, así que se
+        // actualizan al momento sin reabrirlas.
+        public static bool IsDarkTheme { get; private set; }
+
+        public static void ToggleTheme()
+        {
+            IsDarkTheme = !IsDarkTheme;
+            ApplyTheme(IsDarkTheme);
+            UpdateConfig(c => c.DarkTheme = IsDarkTheme, "Guardar preferencia de tema");
+        }
+
+        private static void ApplyTheme(bool dark)
+        {
+            var paletteHelper = new PaletteHelper();
+            var currentTheme = paletteHelper.GetTheme();
+            var newTheme = Theme.Create(
+                dark ? BaseTheme.Dark : BaseTheme.Light,
+                currentTheme.PrimaryMid.Color,
+                currentTheme.SecondaryMid.Color);
+            paletteHelper.SetTheme(newTheme);
+        }
+
         public class AppConfig
         {
             public string LastDatabasePath { get; set; } = string.Empty;
@@ -277,6 +305,8 @@ namespace BookLibrary
 
             // Cifrada: leer con App.LoadGoogleBooksApiKey, nunca directamente
             public string GoogleBooksApiKey { get; set; } = string.Empty;
+
+            public bool DarkTheme { get; set; }
         }
     }
 }

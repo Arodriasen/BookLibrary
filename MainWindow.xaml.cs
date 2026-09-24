@@ -20,6 +20,7 @@ namespace BookLibrary
             InitializeComponent();
             DataContext = vm;
             UpdateWindowTitle();
+            UpdateThemeIcon();
             ApplyFabColors();
             Loaded += async (_, _) =>
             {
@@ -43,6 +44,18 @@ namespace BookLibrary
             FabStats.Background = brush;
             FabWishlist.Background = brush;
         }
+
+        private void BtnToggleTheme_Click(object sender, RoutedEventArgs e)
+        {
+            App.ToggleTheme();
+            UpdateThemeIcon();
+        }
+
+        // El icono muestra el tema al que se cambia: luna en claro, sol en oscuro
+        private void UpdateThemeIcon() =>
+            ThemeIcon.Kind = App.IsDarkTheme
+                ? MaterialDesignThemes.Wpf.PackIconKind.WeatherSunny
+                : MaterialDesignThemes.Wpf.PackIconKind.WeatherNight;
 
         private void FabToggle_Click(object sender, MouseButtonEventArgs e) => Vm.IsFabOpen = !Vm.IsFabOpen;
 

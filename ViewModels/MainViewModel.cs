@@ -77,6 +77,12 @@ namespace BookLibrary.ViewModels
 
         [ObservableProperty] private string _sortOption = SortByTitle;
 
+        // Cuadrícula de portadas o lista compacta (botón de la barra superior, como en VideoGameLibrary)
+        [ObservableProperty] private bool _isListView;
+
+        [RelayCommand]
+        private void ToggleListView() => IsListView = !IsListView;
+
         // Botón flotante (abajo a la derecha, como en VideoGameLibrary): abierto muestra las
         // opciones de lista de deseos, estadísticas, papelera, atajos y ajustes
         [ObservableProperty] private bool _isFabOpen;

@@ -17,6 +17,10 @@ namespace BookLibrary.Converters
                 image.BeginInit();
                 image.CacheOption = BitmapCacheOption.OnLoad;
                 image.StreamSource = ms;
+                // Parámetro opcional: ancho en píxeles al que decodificar (miniaturas de la vista
+                // de lista), para no tener en memoria la portada a tamaño completo
+                if (int.TryParse(parameter as string, out var decodeWidth) && decodeWidth > 0)
+                    image.DecodePixelWidth = decodeWidth;
                 image.EndInit();
                 image.Freeze();
                 return image;

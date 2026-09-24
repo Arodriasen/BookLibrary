@@ -1,0 +1,173 @@
+<Window x:Class="BookLibrary.Views.StatsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:conv="clr-namespace:BookLibrary.Converters"
+        Title="Estadísticas de la biblioteca" Height="680" Width="560"
+        MinHeight="480" MinWidth="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="{DynamicResource MaterialDesignPaper}"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+
+    <Window.Resources>
+        <conv:IntZeroToVisibilityConverter x:Key="ZeroToVis"/>
+
+        <!-- Fila de barra: etiqueta, barra proporcional y recuento con porcentaje -->
+        <DataTemplate x:Key="StatsRowTemplate">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="70"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="12" ToolTip="{Binding Label}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <ProgressBar Grid.Column="1" Height="8" VerticalAlignment="Center" Margin="8,0"
+                             Minimum="0" Maximum="{Binding Total, Mode=OneTime}" Value="{Binding Count, Mode=OneTime}"/>
+                <TextBlock Grid.Column="2" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MaterialDesignBodyLight}">
+                    <Run Text="{Binding Count, Mode=OneTime}"/>
+                    <Run Text=" ("/>
+                    <Run Text="{Binding PercentageText, Mode=OneTime}"/>
+                    <Run Text=")"/>
+                </TextBlock>
+            </Grid>
+        </DataTemplate>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cabecera -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <md:PackIcon Kind="ChartBar" Width="24" Height="24" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBlock Text="Estadísticas de tu biblioteca" FontSize="18" FontWeight="Medium" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- Totales -->
+                <UniformGrid Columns="4" Margin="0,0,0,8">
+                    <md:Card Margin="0,0,4,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding TotalBooks}" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="Libros" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                    <md:Card Margin="4,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ReadCount}" Style="{StaticResource StatValue}" Foreground="#43A047"/>
+                            <TextBlock Text="Leídos" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                    <md:Card Margin="4,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ReadPercentageText}" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="% leído" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                    <md:Card Margin="4,0,0,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding PagesRead, StringFormat={}{0:N0}}" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="Páginas leídas" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                </UniformGrid>
+                <UniformGrid Columns="3" Margin="0,0,0,12">
+                    <md:Card Margin="0,0,4,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ReadingCount}" Style="{StaticResource StatValue}" Foreground="#1E88E5"/>
+                            <TextBlock Text="Leyendo" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                    <md:Card Margin="4,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding PendingCount}" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="Pendientes" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                    <md:Card Margin="4,0,0,0" Padding="10" UniformCornerRadius="8" md:ElevationAssist.Elevation="Dp1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding LoanedCount}" Style="{StaticResource StatValue}" Foreground="#FB8C00"/>
+                            <TextBlock Text="Prestados" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </md:Card>
+                </UniformGrid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,20"
+                            Visibility="{Binding WishlistCount, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <md:PackIcon Kind="HeartOutline" Width="14" Height="14" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,0,4,0"/>
+                    <TextBlock FontSize="12" Foreground="{DynamicResource MaterialDesignBodyLight}">
+                        <Run Text="{Binding WishlistCount, Mode=OneWay}" FontWeight="Medium"/>
+                        <Run Text=" en tu lista de deseos (no incluidos arriba)"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Cada sección solo aparece si tiene datos -->
+                <StackPanel Visibility="{Binding ReadByYear.Count, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <TextBlock Text="Leídos por año" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding ReadByYear}" ItemTemplate="{StaticResource StatsRowTemplate}" Margin="0,0,0,20"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ByAuthor.Count, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <TextBlock Text="Autores con más libros" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding ByAuthor}" ItemTemplate="{StaticResource StatsRowTemplate}" Margin="0,0,0,20"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ByGenre.Count, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <TextBlock Text="Por género" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding ByGenre}" ItemTemplate="{StaticResource StatsRowTemplate}" Margin="0,0,0,20"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ByLanguage.Count, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <TextBlock Text="Por idioma" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding ByLanguage}" ItemTemplate="{StaticResource StatsRowTemplate}" Margin="0,0,0,20"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ByTag.Count, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <TextBlock Text="Por etiqueta" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding ByTag}" ItemTemplate="{StaticResource StatsRowTemplate}" Margin="0,0,0,20"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding AddedByYear.Count, Converter={StaticResource ZeroToVis}, ConverterParameter=invert}">
+                    <TextBlock Text="Añadidos a la biblioteca por año" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding AddedByYear}" ItemTemplate="{StaticResource StatsRowTemplate}"/>
+                </StackPanel>
+
+                <TextBlock Text="Tu biblioteca está vacía." Margin="0,20,0,0"
+                           Foreground="{DynamicResource MaterialDesignBodyLight}"
+                           Visibility="{Binding TotalBooks, Converter={StaticResource ZeroToVis}}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Botones -->
+        <Button Grid.Row="2" Content="CERRAR" Click="BtnClose_Click" IsCancel="True"
+                Style="{StaticResource MaterialDesignRaisedButton}"
+                HorizontalAlignment="Right" Margin="0,20,0,0"
+                md:ButtonAssist.CornerRadius="4"/>
+    </Grid>
+</Window>

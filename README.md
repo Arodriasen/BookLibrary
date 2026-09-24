@@ -7,17 +7,33 @@ Aplicación de escritorio para Windows que permite catalogar tu biblioteca perso
 ## Características
 
 - Alta por ISBN (con lector de códigos de barras USB o escribiéndolo a mano). Acepta ISBN-10 e ISBN-13 y prueba ambas variantes.
-- Búsqueda en seis fuentes públicas, en orden, hasta encontrar el libro: Open Library, Google Books, Open Library Search, Crossref, Library of Congress y British Library. Ninguna necesita clave de API.
-- Ficha con cubierta, título, autor, editorial, año y notas, editable a mano (incluida la cubierta).
-- Búsqueda dentro de la biblioteca por título, autor, ISBN o editorial.
-- Exportación de la biblioteca a Excel (.xlsx, con las cubiertas) o CSV.
-- Varias bibliotecas: cada una es un archivo `.db` independiente que puedes abrir o crear al arrancar.
+- Alta rápida: una barra siempre visible donde escaneas un ISBN tras otro y cada libro se añade al momento, sin abrir ningún diálogo.
+- Búsqueda en seis fuentes públicas, en orden, hasta encontrar el libro: Open Library, Google Books, Open Library Search, Crossref, Library of Congress y British Library. Ninguna necesita clave de API; opcionalmente puedes poner en Ajustes tu propia clave gratuita de Google Books, porque sin ella su cuota compartida suele estar agotada.
+- Búsqueda por título y/o autor cuando el ISBN no da resultado (o el libro no tiene), con la lupa junto al título o al autor, eligiendo la edición correcta entre los resultados (y pudiendo cambiarla después con "Elegir otro resultado").
+- Ficha con cubierta, título, autor, editorial, año, páginas, género, idioma, ubicación en casa y notas, editable a mano (incluida la cubierta).
+- Estado de lectura (pendiente, leyendo, leído, con la fecha en que lo terminaste), puntuación de 1 a 5 estrellas y etiquetas libres (favorito, firmado...), visibles en cada tarjeta.
+- Préstamos: a quién le has dejado un libro y desde cuándo, visible en la tarjeta.
+- Lista de deseos, separada de la biblioteca, con un botón para pasar el libro a la biblioteca cuando lo consigues.
+- Búsqueda dentro de la biblioteca por título, autor, ISBN, editorial, etiqueta, género, ubicación o a quién está prestado; filtros por estado, puntuación, etiqueta, autor, editorial, año, préstamo, género, idioma y ubicación; y ordenación por título, autor, año, fecha de alta o puntuación.
+- Papelera: los libros eliminados se conservan 7 días antes de borrarse para siempre, con opción de restaurarlos mientras tanto.
+- Importación desde Excel/CSV (tu propia lista o la de otra app): eliges qué columna es cada campo y revisas los libros antes de importarlos, con aviso de los que ya tienes. Exportación a Excel (.xlsx, con las cubiertas) o CSV con todos los campos, que se puede volver a importar tal cual.
+- Estadísticas: libros leídos, en curso y pendientes, páginas leídas, leídos por año y reparto por autor, género, idioma y etiqueta.
+- Detector de duplicados (mismo ISBN aunque esté en formato de 10 y de 13 dígitos, o mismo título y autor), con una ventana donde ves las cubiertas y eliges cuál conservar.
+- Copia de seguridad con un clic desde Ajustes (con aviso si hace más de 30 días de la última) y compactado de la base de datos.
+- Varias bibliotecas: cada una es un archivo `.db` independiente. Puedes abrir otra, crear una nueva o renombrar el archivo desde Ajustes sin cerrar la app.
+- Atajos de teclado para todo lo habitual (F1 muestra la lista).
+- Aviso dentro de la app cuando hay una versión más nueva en GitHub, con enlace de descarga.
+- Registro de errores dentro de la app (icono ⚠ en la barra de herramientas) para diagnosticar problemas, por ejemplo cuando una búsqueda por ISBN falla.
 - Todos los datos se guardan localmente: no hay cuentas ni servidores propios.
 
 ## Requisitos
 
 - Windows 10/11 de 64 bits.
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) para compilar el proyecto (no hace falta si solo vas a ejecutar un `.exe` ya publicado).
+
+## Descargar
+
+Si solo quieres usar la app, descarga `BookLibrary.exe` de la [última release](https://github.com/Arodriasen/BookLibrary/releases/latest). No necesita instalación ni tener .NET instalado, y la propia app te avisará cuando salga una versión nueva.
 
 ## Compilar y ejecutar
 

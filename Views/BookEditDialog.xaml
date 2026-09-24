@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:conv="clr-namespace:BookLibrary.Converters"
-        Title="{Binding DialogTitle}" Height="580" Width="480"
+        Title="{Binding DialogTitle}" Width="720" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="{DynamicResource MaterialDesignPaper}"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
@@ -12,6 +12,18 @@
     <Window.Resources>
         <conv:ByteArrayToImageConverter x:Key="ByteToImg"/>
         <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+        <conv:RatingToStarKindConverter x:Key="RatingToStar"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="24">
@@ -21,98 +33,209 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header ISBN -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <TextBox x:Name="TxtIsbn" Width="260" Margin="0,0,8,0"
-                     md:HintAssist.Hint="ISBN (escanear o escribir)"
-                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}"
-                     KeyDown="TxtIsbn_KeyDown"/>
-            <Button Content="BUSCAR" Command="{Binding SearchCommand}"
-                    Style="{StaticResource MaterialDesignRaisedButton}"
-                    md:ButtonAssist.CornerRadius="4"/>
+        <!-- Cabecera: búsqueda por ISBN (la de título/autor va integrada en esos campos, más abajo) -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="TxtIsbn" Width="260" Margin="0,0,8,0"
+                         md:HintAssist.Hint="ISBN (escanear o escribir)"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="TxtIsbn_KeyDown"/>
+                <Button Content="BUSCAR" Command="{Binding SearchCommand}"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        md:ButtonAssist.CornerRadius="4"/>
+            </StackPanel>
+            <!-- Solo aparece tras una búsqueda por título/autor con varios resultados -->
+            <Button Content="ELEGIR OTRO RESULTADO" Command="{Binding PickAgainCommand}"
+                    Style="{StaticResource MaterialDesignFlatButton}" FontSize="11"
+                    Padding="4,2" Margin="0,4,0,0" HorizontalAlignment="Left"
+                    Visibility="{Binding CanPickAgain, Converter={StaticResource BoolToVis}}"/>
         </StackPanel>
 
         <!-- Contenido -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="130"/>
+                <ColumnDefinition Width="190"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Portada -->
-            <Border Grid.Column="0" Width="120" Height="170" CornerRadius="4"
-                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
-                    Background="{DynamicResource MaterialDesignChipBackground}"
-                    VerticalAlignment="Top" Margin="0,0,12,0">
+            <!-- Columna izquierda: portada, puntuación, estado y lista de deseos -->
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <Border Width="120" Height="170" CornerRadius="4" HorizontalAlignment="Left"
+                        BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
+                        Background="{DynamicResource MaterialDesignChipBackground}">
+                    <Grid>
+                        <Image Source="{Binding CoverData, Converter={StaticResource ByteToImg}}"
+                               Stretch="UniformToFill"
+                               Visibility="{Binding CoverData, Converter={StaticResource NullToVis}}"/>
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Visibility="{Binding CoverData, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                            <md:PackIcon Kind="Book" Width="40" Height="40"
+                                         Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                            <TextBlock Text="Sin portada" FontSize="10" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <!-- Botón cambiar portada -->
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                ToolTip="Cambiar portada" Click="BtnChangeCover_Click"
+                                VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                                Padding="4" Width="28" Height="28" Margin="0,0,2,2">
+                            <md:PackIcon Kind="Image" Width="16" Height="16"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Tu puntuación" Style="{StaticResource SectionLabel}" Margin="0,16,0,4"/>
+                <StackPanel Orientation="Horizontal" Margin="-4,0,0,12">
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Padding="2" Width="32" Height="32"
+                            Command="{Binding SetRatingCommand}" CommandParameter="1">
+                        <md:PackIcon Width="22" Height="22" Foreground="#FFC107"
+                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=1}"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Padding="2" Width="32" Height="32"
+                            Command="{Binding SetRatingCommand}" CommandParameter="2">
+                        <md:PackIcon Width="22" Height="22" Foreground="#FFC107"
+                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=2}"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Padding="2" Width="32" Height="32"
+                            Command="{Binding SetRatingCommand}" CommandParameter="3">
+                        <md:PackIcon Width="22" Height="22" Foreground="#FFC107"
+                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=3}"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Padding="2" Width="32" Height="32"
+                            Command="{Binding SetRatingCommand}" CommandParameter="4">
+                        <md:PackIcon Width="22" Height="22" Foreground="#FFC107"
+                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=4}"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Padding="2" Width="32" Height="32"
+                            Command="{Binding SetRatingCommand}" CommandParameter="5">
+                        <md:PackIcon Width="22" Height="22" Foreground="#FFC107"
+                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=5}"/>
+                    </Button>
+                </StackPanel>
+
+                <ComboBox md:HintAssist.Hint="Estado de lectura" Margin="0,0,0,12"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          ItemsSource="{Binding StatusOptions}"
+                          SelectedItem="{Binding StatusText}"/>
+                <DatePicker md:HintAssist.Hint="Terminado el" Margin="0,0,0,12"
+                            Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                            SelectedDate="{Binding FinishedDate}"
+                            Visibility="{Binding IsFinished, Converter={StaticResource BoolToVis}}"/>
+
+                <CheckBox Content="En la lista de deseos" IsChecked="{Binding IsWishlist}"
+                          ToolTip="Un libro que quieres pero todavía no tienes"/>
+            </StackPanel>
+
+            <!-- Columna derecha: datos del libro -->
+            <StackPanel Grid.Column="1">
+                <!-- Búsqueda por título/autor integrada en los propios campos (como en VideoGameLibrary):
+                     la lupa de cualquiera de los dos busca con lo que haya escrito en ambos -->
                 <Grid>
-                    <Image Source="{Binding CoverData, Converter={StaticResource ByteToImg}}"
-                           Stretch="UniformToFill"
-                           Visibility="{Binding CoverData, Converter={StaticResource NullToVis}}"/>
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                                Visibility="{Binding CoverData, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
-                        <md:PackIcon Kind="Book" Width="40" Height="40"
-                                     Foreground="{DynamicResource MaterialDesignBodyLight}"/>
-                        <TextBlock Text="Sin portada" FontSize="10" HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,4,0,0"/>
-                    </StackPanel>
-                    <!-- Botón cambiar portada -->
-                    <Button Style="{StaticResource MaterialDesignIconButton}"
-                            ToolTip="Cambiar portada" Click="BtnChangeCover_Click"
-                            VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                            Padding="4" Width="28" Height="28" Margin="0,0,2,2">
-                        <md:PackIcon Kind="Image" Width="16" Height="16"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Título *" Style="{StaticResource Field}"
+                             Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Grid.Column="1" Style="{StaticResource MaterialDesignIconButton}"
+                            ToolTip="Buscar por título (y autor, si lo has escrito) si el ISBN no da resultado"
+                            Command="{Binding SearchByTextCommand}"
+                            VerticalAlignment="Top" Margin="4,4,0,0">
+                        <md:PackIcon Kind="Magnify" Width="20" Height="20"/>
                     </Button>
                 </Grid>
-            </Border>
 
-            <!-- Campos -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                <TextBox Margin="0,0,0,12"
-                         md:HintAssist.Hint="Título *"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Autor" Style="{StaticResource Field}"
+                             Text="{Binding Author, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Grid.Column="1" Style="{StaticResource MaterialDesignIconButton}"
+                            ToolTip="Buscar por autor (y título, si lo has escrito)"
+                            Command="{Binding SearchByTextCommand}"
+                            VerticalAlignment="Top" Margin="4,4,0,0">
+                        <md:PackIcon Kind="Magnify" Width="20" Height="20"/>
+                    </Button>
+                </Grid>
 
-                <TextBox Margin="0,0,0,12"
-                         md:HintAssist.Hint="Autor"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         Text="{Binding Author, UpdateSourceTrigger=PropertyChanged}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="90"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Editorial" Style="{StaticResource Field}"
+                             Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Grid.Column="1" md:HintAssist.Hint="Año" Style="{StaticResource Field}" Margin="8,0,0,12"
+                             Text="{Binding Year, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"/>
+                    <TextBox Grid.Column="2" md:HintAssist.Hint="Páginas" Style="{StaticResource Field}" Margin="8,0,0,12"
+                             Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"/>
+                </Grid>
 
-                <TextBox Margin="0,0,0,12"
-                         md:HintAssist.Hint="Editorial"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox md:HintAssist.Hint="Género — separados por comas" Style="{StaticResource Field}"
+                         Text="{Binding Genre, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <TextBox Margin="0,0,0,12"
-                         md:HintAssist.Hint="Año"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Idioma" Style="{StaticResource Field}"
+                             Text="{Binding Language, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Grid.Column="1" md:HintAssist.Hint="Ubicación (p. ej. Salón, estantería 2)" Style="{StaticResource Field}"
+                             Margin="8,0,0,12"
+                             Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
 
-                <TextBox Margin="0,0,0,0"
-                         md:HintAssist.Hint="Notas personales"
+                <TextBox md:HintAssist.Hint="Etiquetas — libres, separadas por comas" Style="{StaticResource Field}"
+                         Text="{Binding Tags, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" md:HintAssist.Hint="Prestado a (vacío = está en casa)" Style="{StaticResource Field}"
+                             Text="{Binding LoanedTo, UpdateSourceTrigger=PropertyChanged}"/>
+                    <DatePicker Grid.Column="1" md:HintAssist.Hint="Desde" Margin="8,0,0,12"
+                                Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                SelectedDate="{Binding LoanedDate}"
+                                Visibility="{Binding IsLoaned, Converter={StaticResource BoolToVis}}"/>
+                </Grid>
+
+                <TextBox md:HintAssist.Hint="Notas personales"
                          Style="{StaticResource MaterialDesignOutlinedTextBox}"
                          Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
                          AcceptsReturn="True" TextWrapping="Wrap"
-                         Height="80" VerticalScrollBarVisibility="Auto"/>
+                         Height="70" VerticalScrollBarVisibility="Auto"/>
             </StackPanel>
         </Grid>
 
         <!-- Buscando indicator -->
         <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3"
                      VerticalAlignment="Bottom" Margin="0,0,0,-8"
-                     Visibility="{Binding IsSearching, Converter={StaticResource NullToVis}}"/>
+                     Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"/>
 
         <!-- Botones -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-            <TextBlock x:Name="TxtError" Foreground="Red" VerticalAlignment="Center"
-                       Margin="0,0,12,0" TextWrapping="Wrap" MaxWidth="200"
+        <Grid Grid.Row="2" Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="TxtError" Grid.Column="0" Foreground="Red" VerticalAlignment="Center"
+                       Margin="0,0,12,0" TextWrapping="Wrap"
                        Text="{Binding ErrorMessage}"/>
-            <Button Content="CANCELAR" Margin="0,0,8,0"
-                    Style="{StaticResource MaterialDesignOutlinedButton}"
-                    IsCancel="True" Click="BtnCancel_Click"/>
-            <Button Content="GUARDAR" Command="{Binding SaveCommand}"
-                    Style="{StaticResource MaterialDesignRaisedButton}"
-                    md:ButtonAssist.CornerRadius="4"/>
-        </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="CANCELAR" Margin="0,0,8,0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        IsCancel="True" Click="BtnCancel_Click"/>
+                <Button Content="GUARDAR" Command="{Binding SaveCommand}"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        md:ButtonAssist.CornerRadius="4"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

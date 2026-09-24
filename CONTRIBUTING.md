@@ -50,6 +50,18 @@ dotnet ef migrations add NombreDelCambio
 dotnet format BookLibrary.sln
 ```
 
+## Publicar una versión
+
+Las releases las genera `.github/workflows/release.yml` al subir un tag `vX.Y.Z`: pasa los
+tests, publica el `.exe` (un solo archivo, sin necesidad de .NET) y crea la release en GitHub.
+El tag tiene que coincidir con `<Version>` de `BookLibrary.csproj` (el workflow lo comprueba),
+porque es lo que compara el aviso de nueva versión de la app.
+
+```
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
 ## Antes de abrir un Pull Request
 
 - Que el proyecto compile y los tests pasen en local (`dotnet build` / `dotnet test`).

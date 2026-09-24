@@ -3,20 +3,35 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:conv="clr-namespace:BookLibrary.Converters"
-        Title="Mi Biblioteca" Height="700" Width="1050" MinHeight="500" MinWidth="700"
+        Title="Mi Biblioteca" Height="720" Width="1180" MinHeight="500" MinWidth="820"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource MaterialDesignPaper}"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
-        FontFamily="{DynamicResource MaterialDesignFont}">
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
         <conv:ByteArrayToImageConverter x:Key="ByteToImg"/>
         <conv:NullToVisibilityConverter x:Key="NullToVis"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:RatingToStarKindConverter x:Key="RatingToStar"/>
+
+        <!-- Plantilla común de una opción de filtro (casilla con su valor) -->
+        <DataTemplate x:Key="FilterOptionTemplate">
+            <CheckBox Content="{Binding Value}" IsChecked="{Binding IsSelected}" Margin="0,2"/>
+        </DataTemplate>
+
+        <Style x:Key="FilterHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}"/>
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
     </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -33,21 +48,136 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <md:PackIcon Kind="Library" Width="28" Height="28"
-                                 VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Text="Mi Biblioteca" FontSize="20" FontWeight="Medium"
+                    <md:PackIcon Width="28" Height="28" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <md:PackIcon.Style>
+                            <Style TargetType="md:PackIcon">
+                                <Setter Property="Kind" Value="Library"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
+                                        <Setter Property="Kind" Value="HeartOutline"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </md:PackIcon.Style>
+                    </md:PackIcon>
+                    <TextBlock Text="{Binding ViewTitle}" FontSize="20" FontWeight="Medium"
                                VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- Barra de búsqueda -->
-                <TextBox Grid.Column="1" Margin="24,0"
-                         md:HintAssist.Hint="Buscar por título, autor o ISBN..."
-                         md:TextFieldAssist.HasClearButton="True"
-                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         Foreground="White" CaretBrush="White"
-                         BorderBrush="White"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         VerticalAlignment="Center"/>
+                <!-- Barra de búsqueda + ordenar + filtros -->
+                <Grid Grid.Column="1" Margin="24,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="TxtSearch" Grid.Column="0"
+                             md:HintAssist.Hint="Buscar por título, autor, ISBN, editorial o etiqueta..."
+                             md:TextFieldAssist.HasClearButton="True"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Foreground="White" CaretBrush="White"
+                             BorderBrush="White"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             VerticalAlignment="Center"/>
+
+                    <md:PopupBox Grid.Column="1" StaysOpen="True" PlacementMode="BottomAndAlignRightEdges"
+                                 Margin="8,0,0,0" ToolTip="Ordenar">
+                        <md:PopupBox.ToggleContent>
+                            <md:PackIcon Kind="ImportExport" Foreground="White" Width="22" Height="22"/>
+                        </md:PopupBox.ToggleContent>
+                        <StackPanel Width="220" Margin="12">
+                            <TextBlock Text="Ordenar por" FontWeight="Medium" FontSize="14" Margin="0,0,0,8"/>
+                            <RadioButton Content="Título (A-Z)" GroupName="SortGroup" Margin="0,4" IsChecked="True"
+                                         Command="{Binding SetSortOptionCommand}" CommandParameter="Título (A-Z)"/>
+                            <RadioButton Content="Autor" GroupName="SortGroup" Margin="0,4"
+                                         Command="{Binding SetSortOptionCommand}" CommandParameter="Autor"/>
+                            <RadioButton Content="Año (más reciente)" GroupName="SortGroup" Margin="0,4"
+                                         Command="{Binding SetSortOptionCommand}" CommandParameter="Año (más reciente)"/>
+                            <RadioButton Content="Añadido recientemente" GroupName="SortGroup" Margin="0,4"
+                                         Command="{Binding SetSortOptionCommand}" CommandParameter="Añadido recientemente"/>
+                            <RadioButton Content="Puntuación" GroupName="SortGroup" Margin="0,4"
+                                         Command="{Binding SetSortOptionCommand}" CommandParameter="Puntuación"/>
+                        </StackPanel>
+                    </md:PopupBox>
+
+                    <md:PopupBox Grid.Column="2" StaysOpen="True" PlacementMode="BottomAndAlignRightEdges"
+                                 Margin="8,0,0,0" ToolTip="Filtros">
+                        <md:PopupBox.ToggleContent>
+                            <md:PackIcon Width="22" Height="22" Foreground="White">
+                                <md:PackIcon.Style>
+                                    <Style TargetType="md:PackIcon">
+                                        <Setter Property="Kind" Value="FilterVariant"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasActiveFilters}" Value="True">
+                                                <Setter Property="Kind" Value="FilterCheck"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </md:PackIcon.Style>
+                            </md:PackIcon>
+                        </md:PopupBox.ToggleContent>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="440" Width="260">
+                            <StackPanel Margin="12">
+                                <Grid Margin="0,0,0,4">
+                                    <TextBlock Text="Filtros" FontWeight="Medium" FontSize="14" VerticalAlignment="Center"/>
+                                    <Button Content="Limpiar" Command="{Binding ClearFiltersCommand}"
+                                            Style="{StaticResource MaterialDesignFlatButton}"
+                                            Padding="4,0" HorizontalAlignment="Right"/>
+                                </Grid>
+
+                                <TextBlock Text="Estado" Style="{StaticResource FilterHeader}" Margin="0,8,0,4"/>
+                                <ItemsControl ItemsSource="{Binding StatusFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Puntuación" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding RatingFilters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,2">
+                                                <TextBlock Text="{Binding Value}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#FFC107"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Value}" Value="Sin puntuar">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="Etiquetas" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding TagFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Autor" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding AuthorFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Editorial" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding PublisherFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Año" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding YearFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Préstamo" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding LoanFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Género" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding GenreFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Idioma" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding LanguageFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+
+                                <TextBlock Text="Ubicación" Style="{StaticResource FilterHeader}"/>
+                                <ItemsControl ItemsSource="{Binding LocationFilters}" ItemTemplate="{StaticResource FilterOptionTemplate}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </md:PopupBox>
+                </Grid>
 
                 <!-- Acciones -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
@@ -59,24 +189,98 @@
                             <TextBlock Text="Añadir libro" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource MaterialDesignOutlinedLightButton}"
-                            Click="BtnExport_Click"
+                    <Button x:Name="BtnExport" Style="{StaticResource MaterialDesignOutlinedLightButton}"
+                            Click="BtnExport_Click" Margin="0,0,8,0"
                             md:ButtonAssist.CornerRadius="4">
                         <StackPanel Orientation="Horizontal">
                             <md:PackIcon Kind="Export" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <TextBlock Text="Exportar" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <Button Command="{Binding ToggleWishlistViewCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignIconButton}">
+                                <Setter Property="ToolTip" Value="Ver la lista de deseos"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
+                                        <Setter Property="ToolTip" Value="Volver a la biblioteca"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <md:PackIcon Width="22" Height="22" Foreground="White">
+                            <md:PackIcon.Style>
+                                <Style TargetType="md:PackIcon">
+                                    <Setter Property="Kind" Value="HeartOutline"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWishlistView}" Value="True">
+                                            <Setter Property="Kind" Value="Heart"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </md:PackIcon.Style>
+                        </md:PackIcon>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}"
+                            ToolTip="Estadísticas (Ctrl+T)" Click="BtnStats_Click">
+                        <md:PackIcon Kind="ChartBar" Width="22" Height="22" Foreground="White"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}"
+                            ToolTip="Papelera (Ctrl+P)" Click="BtnTrash_Click">
+                        <md:PackIcon Kind="TrashCanOutline" Width="22" Height="22" Foreground="White"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}"
+                            ToolTip="Registro de errores" Click="BtnLog_Click">
+                        <md:PackIcon Kind="AlertCircleOutline" Width="22" Height="22" Foreground="White"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}"
+                            ToolTip="Ajustes (Ctrl+,)" Click="BtnSettings_Click">
+                        <md:PackIcon Kind="CogOutline" Width="22" Height="22" Foreground="White"/>
+                    </Button>
                 </StackPanel>
             </Grid>
         </md:ColorZone>
 
+        <!-- Alta rápida: escanear un ISBN y Enter lo añade sin abrir ningún diálogo -->
+        <Border Grid.Row="1" Background="{DynamicResource MaterialDesignChipBackground}" Padding="16,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="280"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <md:PackIcon Kind="BarcodeScan" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Alta rápida" FontWeight="Medium" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBox x:Name="TxtQuickAdd" Grid.Column="1"
+                         md:HintAssist.Hint="Escanea o escribe un ISBN y pulsa Enter"
+                         Text="{Binding QuickAddIsbn, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="TxtQuickAdd_KeyDown" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding QuickAddMessage}" Margin="12,0,0,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#43A047"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding QuickAddIsError}" Value="True">
+                                    <Setter Property="Foreground" Value="OrangeRed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
         <!-- Loading bar -->
-        <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3"
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" Height="3"
                      Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" Height="3"
+                     Visibility="{Binding IsQuickAdding, Converter={StaticResource BoolToVis}}"/>
 
         <!-- Grid de libros -->
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="12">
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="12">
             <ItemsControl ItemsSource="{Binding Books}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -120,18 +324,103 @@
                                     <TextBlock Text="{Binding Year}" FontSize="10"
                                                Foreground="{DynamicResource MaterialDesignBodyLight}"
                                                Margin="0,2,0,0"/>
+
+                                    <!-- Estado de lectura -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <md:PackIcon Width="12" Height="12" VerticalAlignment="Center">
+                                            <md:PackIcon.Style>
+                                                <Style TargetType="md:PackIcon">
+                                                    <Setter Property="Kind" Value="BookClockOutline"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding StatusText}" Value="Leyendo">
+                                                            <Setter Property="Kind" Value="BookOpenPageVariantOutline"/>
+                                                            <Setter Property="Foreground" Value="#1E88E5"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding StatusText}" Value="Leído">
+                                                            <Setter Property="Kind" Value="BookCheckOutline"/>
+                                                            <Setter Property="Foreground" Value="#43A047"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </md:PackIcon.Style>
+                                        </md:PackIcon>
+                                        <TextBlock Text="{Binding StatusDetail}" FontSize="10" Margin="3,0,0,0"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                    </StackPanel>
+
+                                    <!-- Puntuación -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <md:PackIcon Width="12" Height="12" Foreground="#FFC107"
+                                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=1}"/>
+                                        <md:PackIcon Width="12" Height="12" Foreground="#FFC107"
+                                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=2}"/>
+                                        <md:PackIcon Width="12" Height="12" Foreground="#FFC107"
+                                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=3}"/>
+                                        <md:PackIcon Width="12" Height="12" Foreground="#FFC107"
+                                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=4}"/>
+                                        <md:PackIcon Width="12" Height="12" Foreground="#FFC107"
+                                                     Kind="{Binding Rating, Converter={StaticResource RatingToStar}, ConverterParameter=5}"/>
+                                    </StackPanel>
+
+                                    <!-- Etiquetas: altura fija para que todas las tarjetas midan igual;
+                                         las que no caben se resumen en "+N" (ver BookViewModel.CardVisibleTags) -->
+                                    <StackPanel Orientation="Horizontal" Height="18" Margin="0,4,0,0">
+                                        <ItemsControl ItemsSource="{Binding CardVisibleTags}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" ClipToBounds="True"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                        <md:PackIcon Kind="Tag" Width="10" Height="10" VerticalAlignment="Center"
+                                                                     Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                                        <TextBlock Text="{Binding}" FontSize="9" Margin="2,0,0,0" VerticalAlignment="Center"
+                                                                   MaxWidth="80" TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding CardHiddenTagCount, StringFormat='+{0}'}" FontSize="9"
+                                                   FontWeight="Medium" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource MaterialDesign.Brush.Primary}"
+                                                   Visibility="{Binding HasHiddenTags, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+
+                                    <!-- Préstamo: altura fija para que todas las tarjetas midan igual -->
+                                    <Grid Height="16" Margin="0,2,0,0">
+                                        <StackPanel Orientation="Horizontal"
+                                                    Visibility="{Binding IsLoaned, Converter={StaticResource BoolToVis}}">
+                                            <md:PackIcon Kind="AccountArrowRightOutline" Width="12" Height="12"
+                                                         VerticalAlignment="Center" Foreground="#FB8C00"/>
+                                            <TextBlock Text="{Binding LoanText}" FontSize="10" Margin="3,0,0,0"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       Foreground="#FB8C00" ToolTip="{Binding LoanText}"/>
+                                        </StackPanel>
+                                    </Grid>
                                 </StackPanel>
 
                                 <!-- Botones acción -->
                                 <StackPanel Grid.Row="2" Orientation="Horizontal"
                                             HorizontalAlignment="Right" Margin="4,0,4,4">
                                     <Button Style="{StaticResource MaterialDesignIconButton}"
+                                            ToolTip="Ya lo tengo: pasar a la biblioteca" Width="32" Height="32"
+                                            Foreground="#43A047"
+                                            Visibility="{Binding IsWishlist, Converter={StaticResource BoolToVis}}"
+                                            Click="BtnMoveToLibrary_Click" Tag="{Binding}">
+                                        <md:PackIcon Kind="BookshelfOutline" Width="16" Height="16"/>
+                                    </Button>
+                                    <Button Style="{StaticResource MaterialDesignIconButton}"
                                             ToolTip="Editar" Width="32" Height="32"
                                             Click="BtnEdit_Click" Tag="{Binding}">
                                         <md:PackIcon Kind="Pencil" Width="16" Height="16"/>
                                     </Button>
                                     <Button Style="{StaticResource MaterialDesignIconButton}"
-                                            ToolTip="Eliminar" Width="32" Height="32"
+                                            ToolTip="Enviar a la papelera" Width="32" Height="32"
                                             Foreground="OrangeRed"
                                             Click="BtnDelete_Click" Tag="{Binding}">
                                         <md:PackIcon Kind="Delete" Width="16" Height="16"/>
@@ -145,7 +434,7 @@
         </ScrollViewer>
 
         <!-- Estado vacío -->
-        <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel.Style>
                 <Style TargetType="StackPanel">
                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -159,27 +448,43 @@
             <md:PackIcon Kind="Library" Width="80" Height="80"
                          Foreground="{DynamicResource MaterialDesignBodyLight}"
                          HorizontalAlignment="Center"/>
-            <TextBlock Text="Tu biblioteca está vacía" FontSize="18" HorizontalAlignment="Center"
+            <TextBlock Text="{Binding EmptyStateTitle}" FontSize="18" HorizontalAlignment="Center"
                        Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,12,0,4"/>
-            <TextBlock Text="Pulsa &quot;Añadir libro&quot; o escanea un ISBN para empezar"
+            <TextBlock Text="{Binding EmptyStateSubtitle}"
                        FontSize="13" HorizontalAlignment="Center"
                        Foreground="{DynamicResource MaterialDesignBodyLight}"/>
         </StackPanel>
 
         <!-- Statusbar -->
-        <Border Grid.Row="3" Background="{DynamicResource MaterialDesignToolBarBackground}" Padding="16,6">
+        <Border Grid.Row="4" Background="{DynamicResource MaterialDesignToolBarBackground}" Padding="16,6">
             <Grid>
                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="12"
                            Foreground="{DynamicResource MaterialDesignBodyLight}">
                     <Run Text="Total: "/>
-                    <Run Text="{Binding TotalBooks}" FontWeight="Medium"/>
-                    <Run Text=" libros"/>
+                    <Run Text="{Binding TotalBooks, Mode=OneWay}" FontWeight="Medium"/>
+                    <Run Text="{Binding TotalSuffixText, Mode=OneWay}"/>
                 </TextBlock>
                 <TextBlock Text="{Binding StatusMessage}" HorizontalAlignment="Center"
                            VerticalAlignment="Center" FontSize="12"/>
-                <TextBlock Text="Mi Biblioteca v1.0" HorizontalAlignment="Right"
-                           VerticalAlignment="Center" FontSize="11"
-                           Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <!-- Aviso de nueva versión en GitHub (solo aparece si la hay) -->
+                    <TextBlock FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"
+                               Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}">
+                        <md:PackIcon Kind="Update" Width="14" Height="14" Margin="0,0,4,-2"
+                                     Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                        <Hyperlink Click="UpdateLink_Click">
+                            <Run Text="{Binding UpdateText, Mode=OneWay}"/><Run Text=" — Descargar"/>
+                        </Hyperlink>
+                    </TextBlock>
+                    <TextBlock FontSize="11" Margin="0,0,16,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource MaterialDesignBodyLight}">
+                        <Hyperlink Click="ShortcutsLink_Click" Foreground="{DynamicResource MaterialDesignBodyLight}">F1: atajos de teclado</Hyperlink>
+                    </TextBlock>
+                    <TextBlock VerticalAlignment="Center" FontSize="11"
+                               Foreground="{DynamicResource MaterialDesignBodyLight}">
+                        <Run Text="Mi Biblioteca "/><Run Text="{Binding VersionText, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

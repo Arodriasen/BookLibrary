@@ -15,6 +15,11 @@ namespace BookLibrary.Views
             InitializeComponent();
             DataContext = vm;
             vm.CloseDialog = () => DialogResult = vm.Saved;
+            vm.PickCandidate = candidates =>
+            {
+                var picker = new BookCandidatePickerDialog(candidates) { Owner = this };
+                return picker.ShowDialog() == true ? picker.SelectedBook : null;
+            };
             Loaded += (_, _) => TxtIsbn.Focus();
         }
 

@@ -37,14 +37,55 @@ namespace BookLibrary.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FinishedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Genre")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ISBN")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsWishlist")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LoanedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LoanedTo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Notes")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Pages")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Publisher")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ReadingStatus")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tags")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -58,7 +99,8 @@ namespace BookLibrary.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ISBN")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"DeletedDate\" IS NULL");
 
                     b.ToTable("Books");
                 });

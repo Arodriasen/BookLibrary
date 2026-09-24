@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # WPF (net8.0-windows) solo compila en un runner Windows
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Comprobar que el tag coincide con la versión del proyecto
+        # El aviso de nueva versión de la app compara su <Version> con el último tag publicado:
+        # si no coinciden, quien tenga esta versión instalada vería un aviso eterno de actualización.
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content BookLibrary.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          if ($version -ne $tag) { throw "El tag v$tag no coincide con <Version>$version</Version> de BookLibrary.csproj" }
+
+      - name: Tests
+        run: dotnet test BookLibrary.Tests\BookLibrary.Tests.csproj -c Release
+
+      - name: Publicar el .exe (un solo archivo, sin necesidad de tener .NET instalado)
+        run: dotnet publish BookLibrary.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Crear la release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" publish/BookLibrary.exe --title "${{ github.ref_name }}" --generate-notes
